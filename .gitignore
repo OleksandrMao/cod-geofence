@@ -1,0 +1,17 @@
+# 编译产物
+build/
+dist/
+*.spec
+*.exe
+
+# Python
+__pycache__/
+*.pyc
+
+# 抓包 / 日志 / 个人测速数据（不要上传）
+*.etl
+*.pcapng
+*.log
+cap_*/
+report.txt
+report.json

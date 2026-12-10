@@ -1,0 +1,36 @@
+# 推送 v* 标签（例如 v2.6）时自动编译 exe 并发布到 Releases
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyInstaller
+        run: python -m pip install pyinstaller==6.22.3
+      - name: Build
+        shell: pwsh
+        run: ./build.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CODGeofence
+          path: |
+            dist/CODGeofence.exe
+            dist/CODGeofence.exe.sha256.txt
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" dist/CODGeofence.exe dist/CODGeofence.exe.sha256.txt --generate-notes --title "${{ github.ref_name }}"
